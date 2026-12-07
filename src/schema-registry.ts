@@ -8,6 +8,10 @@ import schema_3 from './schemas/rachis-2026.4.json';
 import schema_4 from './schemas/rachis-2026.7.json';
 import schema_5 from './schemas/rachis-2026.10.json';
 
+export { default as attempts } from './schemas/standalone/attempts.json';
+export const snapshots = [];
+export const catalogDigest = '37431d11a780b1be6c8502caccc48332dfcd0afbfff22bc98d080d47aaa0e9a7';
+
 const REGISTRY: Record<string, Schema> = {
     '2025.4': schema_0 as unknown as Schema,
     '2025.10': schema_1 as unknown as Schema,

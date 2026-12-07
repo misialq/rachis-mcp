@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { normalizeActionIds, toActionId, toDisplayName } from "./action-utils.js";
-import { getGraph } from "./graph-registry.js";
+import { getGraph, type Policy } from "./graph-registry.js";
 import { AVAILABLE_VERSIONS, LATEST_VERSION, getSchema } from "./schema-registry.js";
 import { diffSchemas } from "./schema-diff.js";
 
@@ -65,6 +65,8 @@ const readOnlyQueryAnnotations = {
 	openWorldHint: false,
 };
 
+const policyParam = z.enum(["permissive", "verified_only", "all"]).optional();
+
 const versionParam = z
 	.string()
 	.optional()
@@ -102,14 +104,24 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 				.string()
 				.optional()
 				.describe("Optional distribution name to filter plugins"),
+			compatibility_policy: policyParam,
 			version: versionParam,
 		},
 		readOnlyQueryAnnotations,
-		async ({ distribution, version }: { distribution?: string; version?: string }) => {
+		async ({
+			distribution,
+			version,
+			compatibility_policy,
+		}: {
+			distribution?: string;
+			version?: string;
+			compatibility_policy?: Policy;
+		}) => {
 			try {
-				const { graph } = getGraph(version);
+				const { graph, catalog } = getGraph(version, compatibility_policy);
 				const plugins = graph.getPlugins(distribution).map(toDisplayName);
 				return {
+					structuredContent: { catalog },
 					content: [{ type: "text", text: JSON.stringify(plugins, null, 2) }],
 				};
 			} catch (e: any) {
@@ -123,13 +135,20 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 	server.tool(
 		"list_distributions",
 		"Lists all available Rachis distributions.",
-		{ version: versionParam },
+		{ version: versionParam, compatibility_policy: policyParam },
 		readOnlyQueryAnnotations,
-		async ({ version }: { version?: string }) => {
+		async ({
+			version,
+			compatibility_policy,
+		}: {
+			version?: string;
+			compatibility_policy?: Policy;
+		}) => {
 			try {
-				const { graph } = getGraph(version);
+				const { graph, catalog } = getGraph(version, compatibility_policy);
 				const distributions = graph.getDistributions();
 				return {
+					structuredContent: { catalog },
 					content: [{ type: "text", text: JSON.stringify(distributions, null, 2) }],
 				};
 			} catch (e: any) {
@@ -144,27 +163,34 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 		"list_actions",
 		"Lists all actions available in QIIME 2. Optionally filter by distribution or plugin name.",
 		{
-			distribution: z.string().optional().describe("Optional distribution name to filter actions"),
+			distribution: z
+				.string()
+				.optional()
+				.describe("Optional distribution name to filter actions"),
 			plugin: z.string().optional().describe("Optional plugin name to filter actions"),
+			compatibility_policy: policyParam,
 			version: versionParam,
 		},
 		readOnlyQueryAnnotations,
 		async ({
 			distribution,
 			plugin,
+			compatibility_policy,
 			version,
 		}: {
 			distribution?: string;
 			plugin?: string;
+			compatibility_policy?: Policy;
 			version?: string;
 		}) => {
 			try {
-				const { graph } = getGraph(version);
+				const { graph, catalog } = getGraph(version, compatibility_policy);
 				const actions = graph.listActions({ distribution, plugin });
 				const actionStrings = normalizeActionIds(
 					actions.map((a) => toActionId(a.plugin, a.action)),
 				);
 				return {
+					structuredContent: { catalog },
 					content: [{ type: "text", text: JSON.stringify(actionStrings, null, 2) }],
 				};
 			} catch (e: any) {
@@ -183,14 +209,24 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 				.string()
 				.optional()
 				.describe("Optional distribution name to scope semantic types"),
+			compatibility_policy: policyParam,
 			version: versionParam,
 		},
 		readOnlyQueryAnnotations,
-		async ({ distribution, version }: { distribution?: string; version?: string }) => {
+		async ({
+			distribution,
+			version,
+			compatibility_policy,
+		}: {
+			distribution?: string;
+			version?: string;
+			compatibility_policy?: Policy;
+		}) => {
 			try {
-				const { graph } = getGraph(version);
+				const { graph, catalog } = getGraph(version, compatibility_policy);
 				const semanticTypes = graph.listSemanticTypes({ distribution });
 				return {
+					structuredContent: { catalog },
 					content: [{ type: "text", text: JSON.stringify(semanticTypes, null, 2) }],
 				};
 			} catch (e: any) {
@@ -206,15 +242,25 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 		"Retrieves the description and details for a specific Rachis semantic type.",
 		{
 			type_name: z.string().describe("The name of the semantic type"),
+			compatibility_policy: policyParam,
 			version: versionParam,
 		},
 		readOnlyQueryAnnotations,
-		async ({ type_name, version }: { type_name: string; version?: string }) => {
+		async ({
+			type_name,
+			version,
+			compatibility_policy,
+		}: {
+			type_name: string;
+			version?: string;
+			compatibility_policy?: Policy;
+		}) => {
 			try {
-				const { graph } = getGraph(version);
+				const { graph, catalog } = getGraph(version, compatibility_policy);
 				const description = graph.getType(type_name);
 				if (description === undefined) {
 					return {
+						structuredContent: { catalog },
 						content: [
 							{
 								type: "text",
@@ -224,6 +270,7 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 					};
 				}
 				return {
+					structuredContent: { catalog },
 					content: [{ type: "text", text: description || "No description available." }],
 				};
 			} catch (e: any) {
@@ -240,23 +287,27 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 		{
 			plugin_name: z.string().describe("The name of the plugin"),
 			action_name: z.string().describe("The name of the action"),
+			compatibility_policy: policyParam,
 			version: versionParam,
 		},
 		readOnlyQueryAnnotations,
 		async ({
 			plugin_name,
 			action_name,
+			compatibility_policy,
 			version,
 		}: {
 			plugin_name: string;
 			action_name: string;
+			compatibility_policy?: Policy;
 			version?: string;
 		}) => {
 			try {
-				const { graph } = getGraph(version);
+				const { graph, catalog } = getGraph(version, compatibility_policy);
 				const action = graph.getAction(plugin_name, action_name);
 				if (!action) {
 					return {
+						structuredContent: { catalog },
 						content: [
 							{
 								type: "text",
@@ -267,7 +318,10 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 						],
 					};
 				}
-				return { content: [{ type: "text", text: JSON.stringify(action, null, 2) }] };
+				return {
+					structuredContent: { catalog },
+					content: [{ type: "text", text: JSON.stringify(action, null, 2) }],
+				};
 			} catch (e: any) {
 				return {
 					content: [{ type: "text", text: JSON.stringify({ error: e.message }) }],
@@ -286,6 +340,7 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 				.optional()
 				.describe("Optional distribution name to scope the search"),
 			plugin: z.string().optional().describe("Optional plugin name to scope the search"),
+			compatibility_policy: policyParam,
 			version: versionParam,
 		},
 		readOnlyQueryAnnotations,
@@ -293,20 +348,23 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 			semantic_type,
 			distribution,
 			plugin,
+			compatibility_policy,
 			version,
 		}: {
 			semantic_type: string;
 			distribution?: string;
 			plugin?: string;
+			compatibility_policy?: Policy;
 			version?: string;
 		}) => {
 			try {
-				const { graph } = getGraph(version);
+				const { graph, catalog } = getGraph(version, compatibility_policy);
 				const compatible = graph.findCompatibleActions(semantic_type, {
 					distribution,
 					plugin,
 				});
 				return {
+					structuredContent: { catalog },
 					content: [
 						{
 							type: "text",
@@ -351,6 +409,7 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 				.optional()
 				.default(10)
 				.describe("Maximum number of candidate semantic types to return"),
+			compatibility_policy: policyParam,
 			version: versionParam,
 		},
 		readOnlyQueryAnnotations,
@@ -359,22 +418,25 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 			distribution,
 			plugin,
 			limit,
+			compatibility_policy,
 			version,
 		}: {
 			kind: string;
 			distribution?: string;
 			plugin?: string;
 			limit: number;
+			compatibility_policy?: Policy;
 			version?: string;
 		}) => {
 			try {
-				const { graph } = getGraph(version);
+				const { graph, catalog } = getGraph(version, compatibility_policy);
 				const candidates = graph.findInputTypeCandidates(kind, {
 					distribution,
 					plugin,
 					limit,
 				});
 				return {
+					structuredContent: { catalog },
 					content: [
 						{
 							type: "text",
@@ -424,6 +486,7 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 				.optional()
 				.default("required_inputs")
 				.describe("Consumer matching mode. Defaults to required_inputs."),
+			compatibility_policy: policyParam,
 			version: versionParam,
 		},
 		readOnlyQueryAnnotations,
@@ -432,21 +495,24 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 			distribution,
 			plugin,
 			match_mode,
+			compatibility_policy,
 			version,
 		}: {
 			types: string[];
 			distribution?: string;
 			plugin?: string;
 			match_mode: "required_inputs" | "strict_consumption";
+			compatibility_policy?: Policy;
 			version?: string;
 		}) => {
 			try {
-				const { graph } = getGraph(version);
+				const { graph, catalog } = getGraph(version, compatibility_policy);
 				const consumers = graph.findConsumers(types, match_mode, { distribution, plugin });
 				const consumerStrings = normalizeActionIds(
 					consumers.map((c) => toActionId(c.plugin, c.action)),
 				);
 				return {
+					structuredContent: { catalog },
 					content: [{ type: "text", text: JSON.stringify(consumerStrings, null, 2) }],
 				};
 			} catch (e: any) {
@@ -509,6 +575,7 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 				.optional()
 				.describe("Optional distribution name to scope producer search"),
 			plugin: z.string().optional().describe("Optional plugin name to scope producer search"),
+			compatibility_policy: policyParam,
 			version: versionParam,
 		},
 		readOnlyQueryAnnotations,
@@ -516,20 +583,23 @@ export const registerRachisTools = (server: ToolRegistrar): void => {
 			types,
 			distribution,
 			plugin,
+			compatibility_policy,
 			version,
 		}: {
 			types: string[];
 			distribution?: string;
 			plugin?: string;
+			compatibility_policy?: Policy;
 			version?: string;
 		}) => {
 			try {
-				const { graph } = getGraph(version);
+				const { graph, catalog } = getGraph(version, compatibility_policy);
 				const producers = graph.findProducers(types, { distribution, plugin });
 				const producerStrings = normalizeActionIds(
 					producers.map((p) => toActionId(p.plugin, p.action)),
 				);
 				return {
+					structuredContent: { catalog },
 					content: [{ type: "text", text: JSON.stringify(producerStrings, null, 2) }],
 				};
 			} catch (e: any) {

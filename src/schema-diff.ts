@@ -32,6 +32,7 @@ export interface SchemaDiff {
     to_version: string;
     added: string[];
     removed: string[];
+    coverage_gaps: string[];
     changed: ActionChange[];
     summary: string;
 }
@@ -100,7 +101,7 @@ function buildSummary(
     const lines: string[] = [`## Rachis ${fromVersion} → ${toVersion}`];
 
     if (added.length === 0 && removed.length === 0 && changed.length === 0) {
-        lines.push('\nNo changes detected.');
+        lines.push('\nNo confirmed action changes detected.');
         return lines.join('\n');
     }
 
@@ -172,8 +173,13 @@ export function diffSchemas(
         }
     }
 
+    const missing = new Set((fromSchema.distributions.standalone?.plugins ?? [])
+        .filter(id => !toSchema.plugins[id]).map(id => toActionId(id, '')));
+    const coverage_gaps: string[] = [];
     for (const id of fromActions.keys()) {
-        if (!toActions.has(id)) removed.push(id);
+        if (toActions.has(id)) continue;
+        if (missing.has(id.split(':')[0] + ':')) coverage_gaps.push(id);
+        else removed.push(id);
     }
 
     const sortedAdded = added.sort();
@@ -183,9 +189,11 @@ export function diffSchemas(
     return {
         from_version: fromVersion,
         to_version: toVersion,
+        coverage_gaps: coverage_gaps.sort(),
         added: sortedAdded,
         removed: sortedRemoved,
         changed: sortedChanged,
-        summary: buildSummary(fromVersion, toVersion, sortedAdded, sortedRemoved, sortedChanged),
+        summary: buildSummary(fromVersion, toVersion, sortedAdded, sortedRemoved, sortedChanged) +
+            (coverage_gaps.length ? "\n\nStandalone coverage missing for " + coverage_gaps.length + " actions." : ""),
     };
 }

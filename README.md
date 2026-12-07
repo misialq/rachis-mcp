@@ -153,3 +153,15 @@ This MCP server provides the following tools to interact with Rachis release ver
 - **`list_semantic_types`**: Lists all known semantic types.
   - `distribution` (optional, string)
   - `version` (optional, string)
+
+### Standalone plugin discovery
+
+Use `list_plugins({"version":"2026.10","distribution":"standalone"})` to discover independently released plugins. Lists, details, and type-compatibility queries accept the same optional `compatibility_policy`. The original response remains in `content`. Read `structuredContent.catalog` for the requested version, policy, catalog digest, selected revisions, repositories, compatibility evidence and refresh warnings.
+
+Discovery defaults to `permissive`. Selection prefers a revision checked against the requested framework release, then an upstream declaration, then unknown compatibility. With `all`, explicitly incompatible revisions are also eligible at the lowest priority. Within a tier the most recent commit date wins, followed by descending revision ID. Legacy entries use the first day of their release month for ordering and have unknown provenance and compatibility. They become eligible starting with their recorded release. Official plugins take precedence and official distribution filters retain their release membership. For verified discovery, use e.g. `list_actions({"distribution":"standalone","version":"2026.10","compatibility_policy":"verified_only"})`. Use this policy for planning integrations.
+
+A refresh failure retains earlier snapshots. Its warning describes the attempt and supplies no compatibility evidence. Historical comparisons use only the two original release files. If a previously embedded standalone plugin lacks coverage in the target file, its action IDs appear in `coverage_gaps`. To reproduce discovery, pin the server Git commit, request the same version and policy, and compare the returned digest.
+
+To add a plugin, add its registered name, GitHub repository, fallback branch and environment directory to `.github/standalone-plugins.json`. Run **Refresh standalone plugins** manually or wait for the weekly run. It prefers the latest stable GitHub release, then the highest stable numeric version tag (optional v prefix), then the configured branch. Each resolves to a commit. The latest supported environment file supplies dependencies. The collector installs the pinned commit and checks the registered plugin, package version and installed Git provenance. Compatibility evidence comes from the running framework. Successful snapshots live under `src/schemas/standalone/<plugin>/<sha>.json`. The release workflow collects only official distributions.
+
+To record explicit upstream compatibility before collecting a revision, add a manifest entry under `compatibility[commit_sha][rachis_release]` with a `status` of `declared` or `incompatible` and an `evidence` link. The collector records a successful framework check as `verified` for the release it actually ran.
