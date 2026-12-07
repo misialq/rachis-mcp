@@ -30,6 +30,16 @@
 			}
 		]
 	},
+	"previews": {
+		"durable_objects": {
+			"bindings": [
+				{
+					"class_name": "RachisMCP",
+					"name": "MCP_OBJECT"
+				}
+			]
+		}
+	},
 	"observability": {
 		"enabled": true
 	},

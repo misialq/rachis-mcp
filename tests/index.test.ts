@@ -320,3 +320,23 @@ test("list_actions returns sorted unique action IDs and handles filtering", asyn
 	);
 	assert.match(errorResult.error, /Distribution 'missing_distribution' not found/);
 });
+
+test("MCP discovery qualifies legacy records and isolates policy-specific catalogs", async () => {
+	const tools = await registerTools();
+	const args = { distribution: "standalone", version: "2026.10" };
+	const list = tools.get("list_plugins")!.handler;
+	const discovery = await list(args);
+	assert.ok(parseJsonText(discovery).includes("skani"));
+	const selected = discovery.structuredContent.catalog.standalone.find((x: any) => x.name === "skani");
+	assert.equal(selected.revision, "legacy-2026.7");
+	assert.equal(selected.status, "unknown");
+	assert.ok(selected.warnings.length);
+	assert.deepEqual(parseJsonText(await list({ ...args, compatibility_policy: "verified_only" })), []);
+	assert.deepEqual(parseJsonText(await list(args)), parseJsonText(discovery));
+	assert.ok(!parseJsonText(await list({ ...args, distribution: "tiny" })).includes("skani"));
+	const diff = parseJsonText(await tools.get("compare_versions")!.handler({
+		from_version: "2026.7", to_version: "2026.10",
+	}));
+	assert.equal(diff.coverage_gaps.length, 21);
+	assert.equal(diff.removed.length, 0);
+});
