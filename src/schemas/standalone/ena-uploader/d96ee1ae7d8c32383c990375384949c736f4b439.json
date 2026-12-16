@@ -1,0 +1,223 @@
+{
+  "compatibility": {
+    "2026.4": {
+      "evidence": "Plugin loaded and introspected with framework 2026.4.0",
+      "status": "verified"
+    }
+  },
+  "environment": "environment-files/q2-ena-uploader-rachis-tiny-2026.4.yml",
+  "framework_version": "2026.4.0",
+  "introspected_at": "2026-12-16T12:51:24.525931+00:00",
+  "name": "ena-uploader",
+  "plugin": {
+    "actions": {
+      "cancel_submission": {
+        "description": "Cancel an existing submission to the European Nucleotide Archive.",
+        "inputs": {},
+        "outputs": {
+          "submission_receipt": {
+            "type": [
+              "ENASubmissionReceipt"
+            ]
+          }
+        },
+        "parameters": {
+          "accession_number": {
+            "required": true,
+            "type": "Str"
+          },
+          "dev": {
+            "required": false,
+            "type": "Bool"
+          }
+        }
+      },
+      "submit_all": {
+        "description": "Submit study and sample metadata together with raw reads to the European Nucleotide Archive.",
+        "inputs": {
+          "demux": {
+            "required": true,
+            "type": [
+              "SampleData[PairedEndSequencesWithQuality]",
+              "SampleData[SequencesWithQuality]"
+            ]
+          },
+          "experiment": {
+            "required": true,
+            "type": [
+              "ENAMetadataExperiment"
+            ]
+          },
+          "samples": {
+            "required": true,
+            "type": [
+              "ENAMetadataSamples"
+            ]
+          },
+          "study": {
+            "required": true,
+            "type": [
+              "ENAMetadataStudy"
+            ]
+          }
+        },
+        "outputs": {
+          "file_upload_metadata": {
+            "type": [
+              "ImmutableMetadata"
+            ]
+          },
+          "read_submission_receipt": {
+            "type": [
+              "ENASubmissionReceipt"
+            ]
+          },
+          "sample_submission_receipt": {
+            "type": [
+              "ENASubmissionReceipt"
+            ]
+          }
+        },
+        "parameters": {
+          "action": {
+            "required": true,
+            "type": "Str % Choices('ADD', 'MODIFY')"
+          },
+          "dev": {
+            "required": true,
+            "type": "Bool"
+          },
+          "submission_hold_date": {
+            "required": true,
+            "type": "Str"
+          }
+        }
+      },
+      "submit_metadata_reads": {
+        "description": "Submit experiment metadata and raw reads information to the European Nucleotide Archive.",
+        "inputs": {
+          "demux": {
+            "required": true,
+            "type": [
+              "SampleData[PairedEndSequencesWithQuality]",
+              "SampleData[SequencesWithQuality]"
+            ]
+          },
+          "experiment": {
+            "required": true,
+            "type": [
+              "ENAMetadataExperiment"
+            ]
+          },
+          "file_transfer_metadata": {
+            "required": true,
+            "type": [
+              "ImmutableMetadata"
+            ]
+          },
+          "samples_submission_receipt": {
+            "required": true,
+            "type": [
+              "ENASubmissionReceipt"
+            ]
+          }
+        },
+        "outputs": {
+          "submission_receipt": {
+            "type": [
+              "ENASubmissionReceipt"
+            ]
+          }
+        },
+        "parameters": {
+          "action": {
+            "required": false,
+            "type": "Str % Choices('ADD', 'MODIFY')"
+          },
+          "dev": {
+            "required": false,
+            "type": "Bool"
+          },
+          "submission_hold_date": {
+            "required": false,
+            "type": "Str"
+          }
+        }
+      },
+      "submit_metadata_samples": {
+        "description": "Submit study and sample metadata to the European Nucleotide Archive.",
+        "inputs": {
+          "samples": {
+            "required": false,
+            "type": [
+              "ENAMetadataSamples"
+            ]
+          },
+          "study": {
+            "required": false,
+            "type": [
+              "ENAMetadataStudy"
+            ]
+          }
+        },
+        "outputs": {
+          "submission_receipt": {
+            "type": [
+              "ENASubmissionReceipt"
+            ]
+          }
+        },
+        "parameters": {
+          "action": {
+            "required": false,
+            "type": "Str % Choices('ADD', 'MODIFY')"
+          },
+          "dev": {
+            "required": false,
+            "type": "Bool"
+          },
+          "submission_hold_date": {
+            "required": false,
+            "type": "Str"
+          }
+        }
+      },
+      "transfer_files_to_ena": {
+        "description": "Upload sequence files to or delete sequence files from the ENA FTP server.",
+        "inputs": {
+          "demux": {
+            "required": true,
+            "type": [
+              "SampleData[PairedEndSequencesWithQuality]",
+              "SampleData[SequencesWithQuality]"
+            ]
+          }
+        },
+        "outputs": {
+          "metadata": {
+            "type": [
+              "ImmutableMetadata"
+            ]
+          }
+        },
+        "parameters": {
+          "action": {
+            "required": false,
+            "type": "Str % Choices('ADD', 'DELETE')"
+          }
+        }
+      }
+    },
+    "types": {
+      "ENAMetadataExperiment": "Experiment submission tsv file.",
+      "ENAMetadataSamples": "Samples submission tsv file.",
+      "ENAMetadataStudy": "Study submission tsv file.",
+      "ENASubmissionReceipt": "ENA submission receipt xml file"
+    }
+  },
+  "plugin_version": "2025.7.0.dev2+37.gd96ee1a",
+  "ref": "refs/tags/2026.7.0",
+  "revision": "d96ee1ae7d8c32383c990375384949c736f4b439",
+  "revision_date": "2026-07-23T08:56:53+00:00",
+  "source": "https://github.com/bokulich-lab/q2-ena-uploader"
+}

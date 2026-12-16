@@ -1,0 +1,103 @@
+{
+  "compatibility": {
+    "2026.4": {
+      "evidence": "Plugin loaded and introspected with framework 2026.4.0",
+      "status": "verified"
+    }
+  },
+  "environment": "environment-files/q2-skani-rachis-tiny-2026.4.yml",
+  "framework_version": "2026.4.0",
+  "introspected_at": "2026-12-16T12:54:26.972857+00:00",
+  "name": "skani",
+  "plugin": {
+    "actions": {
+      "compare_seqs": {
+        "description": "Compare sequences using skani to compute Average Nucleotide Identity (ANI). This method performs a many-to-many comparison of genomes using the triangle method, which is more efficient for all-vs-all comparisons. skani is generally faster and more robust than FastANI, especially for metagenome-assembled genomes (MAGs).",
+        "inputs": {
+          "genomes": {
+            "required": true,
+            "type": [
+              "FeatureData[MAG]",
+              "SampleData[MAGs]"
+            ]
+          }
+        },
+        "outputs": {
+          "distance_matrix": {
+            "type": [
+              "DistanceMatrix"
+            ]
+          }
+        },
+        "parameters": {
+          "ci": {
+            "required": false,
+            "type": "Bool"
+          },
+          "compression": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          },
+          "detailed": {
+            "required": false,
+            "type": "Bool"
+          },
+          "diagonal": {
+            "required": false,
+            "type": "Bool"
+          },
+          "faster_small": {
+            "required": false,
+            "type": "Bool"
+          },
+          "full_matrix": {
+            "required": false,
+            "type": "Bool"
+          },
+          "marker_c": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          },
+          "median": {
+            "required": false,
+            "type": "Bool"
+          },
+          "min_af": {
+            "required": false,
+            "type": "Float % Range(0.0, 100.0, inclusive_end=True)"
+          },
+          "no_learned_ani": {
+            "required": false,
+            "type": "Bool"
+          },
+          "preset": {
+            "required": false,
+            "type": "Str % Choices('fast', 'medium', 'slow', 'small-genomes')"
+          },
+          "robust": {
+            "required": false,
+            "type": "Bool"
+          },
+          "screen": {
+            "required": false,
+            "type": "Float % Range(0.0, 100.0, inclusive_end=True)"
+          },
+          "sparse": {
+            "required": false,
+            "type": "Bool"
+          },
+          "threads": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          }
+        }
+      }
+    },
+    "types": {}
+  },
+  "plugin_version": "0.0.1+12.gd96ca7d",
+  "ref": "refs/tags/2026.7.0",
+  "revision": "d96ca7ddfd36fe876ef16206b5c44aaa205b1751",
+  "revision_date": "2026-07-23T08:58:39+00:00",
+  "source": "https://github.com/bokulich-lab/q2-skani"
+}

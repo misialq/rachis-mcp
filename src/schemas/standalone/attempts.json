@@ -1,1 +1,6 @@
-{}
+{
+  "cleanifier": {
+    "attempted_at": "2026-12-16T12:49:48.289057+00:00",
+    "detail": "Command '('micromamba', 'run', '-p', '/tmp/tmpvphkbpso/env', 'python', '/home/runner/work/rachis-mcp/rachis-mcp/.github/scripts/introspect_plugins.py', '--only', 'cleanifier', '--verify-revision', 'c6feb74a6e91b760be5a1c2e1ab52f423c609f35')' returned non-zero exit status 1."
+  }
+}

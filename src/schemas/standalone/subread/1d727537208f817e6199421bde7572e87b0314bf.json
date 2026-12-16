@@ -1,0 +1,169 @@
+{
+  "compatibility": {
+    "2026.4": {
+      "evidence": "Plugin loaded and introspected with framework 2026.4.0",
+      "status": "verified"
+    }
+  },
+  "environment": "environment-files/q2-subread-rachis-tiny-2026.4.yml",
+  "framework_version": "2026.4.0",
+  "introspected_at": "2026-12-16T12:55:08.004302+00:00",
+  "name": "subread",
+  "plugin": {
+    "actions": {
+      "build_index": {
+        "description": "Build a reusable Subread index from reference sequences.",
+        "inputs": {
+          "reference": {
+            "required": true,
+            "type": [
+              "FeatureData[Sequence]"
+            ]
+          }
+        },
+        "outputs": {
+          "index": {
+            "type": [
+              "SubreadIndex"
+            ]
+          }
+        },
+        "parameters": {
+          "block": {
+            "required": false,
+            "type": "Bool"
+          },
+          "color": {
+            "required": false,
+            "type": "Bool"
+          },
+          "full": {
+            "required": false,
+            "type": "Bool"
+          },
+          "memory": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          },
+          "threshold": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          }
+        }
+      },
+      "count_features": {
+        "description": "Run Subread featureCounts on BAM alignment maps and GFF3 loci annotations to generate a feature count table.",
+        "inputs": {
+          "alignment_maps": {
+            "required": true,
+            "type": [
+              "SampleData[AlignmentMap]"
+            ]
+          },
+          "loci": {
+            "required": true,
+            "type": [
+              "GenomeData[Loci]"
+            ]
+          }
+        },
+        "outputs": {
+          "feature_table": {
+            "type": [
+              "FeatureTable[Frequency]"
+            ]
+          }
+        },
+        "parameters": {
+          "feature_type": {
+            "required": false,
+            "type": "Str"
+          },
+          "id_attribute": {
+            "required": false,
+            "type": "Str"
+          },
+          "paired_end": {
+            "required": false,
+            "type": "Bool"
+          },
+          "reference_id": {
+            "required": true,
+            "type": "Str"
+          },
+          "strand_mode": {
+            "required": false,
+            "type": "Str % Choices('forward', 'reverse', 'unstranded')"
+          },
+          "threads": {
+            "required": false,
+            "type": "Threads"
+          }
+        }
+      },
+      "map_reads": {
+        "description": "Align single-end or paired-end reads against a pre-built Subread index.",
+        "inputs": {
+          "reads": {
+            "required": true,
+            "type": [
+              "SampleData[PairedEndSequencesWithQuality]",
+              "SampleData[SequencesWithQuality]"
+            ]
+          },
+          "reference_index": {
+            "required": true,
+            "type": [
+              "SubreadIndex"
+            ]
+          }
+        },
+        "outputs": {
+          "alignment_maps": {
+            "type": [
+              "SampleData[AlignmentMap]"
+            ]
+          }
+        },
+        "parameters": {
+          "experiment_type": {
+            "required": false,
+            "type": "Str % Choices('dna-seq', 'rna-seq')"
+          },
+          "indels": {
+            "required": false,
+            "type": "Int % Range(0, None)"
+          },
+          "max_alignments": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          },
+          "max_frag_length": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          },
+          "min_frag_length": {
+            "required": false,
+            "type": "Int % Range(0, None)"
+          },
+          "multi_mapping": {
+            "required": false,
+            "type": "Bool"
+          },
+          "threads": {
+            "required": false,
+            "type": "Threads"
+          }
+        }
+      }
+    },
+    "types": {
+      "SubreadIndex": ""
+    }
+  },
+  "plugin_version": "0.0.1+24.g1d72753",
+  "ref": "refs/tags/2026.7.0",
+  "revision": "1d727537208f817e6199421bde7572e87b0314bf",
+  "revision_date": "2026-07-23T08:59:25+00:00",
+  "source": "https://github.com/bokulich-lab/q2-subread"
+}

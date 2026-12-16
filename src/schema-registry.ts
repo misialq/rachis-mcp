@@ -7,10 +7,16 @@ import schema_2 from './schemas/rachis-2026.1.json';
 import schema_3 from './schemas/rachis-2026.4.json';
 import schema_4 from './schemas/rachis-2026.7.json';
 import schema_5 from './schemas/rachis-2026.10.json';
-
+import standalone_0 from './schemas/standalone/deseq2/9a7db4d8ba4c1d9efd1f562689f09e324b975904.json';
+import standalone_1 from './schemas/standalone/ena-uploader/d96ee1ae7d8c32383c990375384949c736f4b439.json';
+import standalone_2 from './schemas/standalone/gunc/b579b55f610c5c33a81e3594c5e2a3e226b25623.json';
+import standalone_3 from './schemas/standalone/hostile/e1756f2060a4a09c5c1cf8ee0a213f3381c8638e.json';
+import standalone_4 from './schemas/standalone/humann3/96850da8a7b12d9520ecdcaac4b54f0934719528.json';
+import standalone_5 from './schemas/standalone/skani/d96ca7ddfd36fe876ef16206b5c44aaa205b1751.json';
+import standalone_6 from './schemas/standalone/subread/1d727537208f817e6199421bde7572e87b0314bf.json';
 export { default as attempts } from './schemas/standalone/attempts.json';
-export const snapshots = [];
-export const catalogDigest = '37431d11a780b1be6c8502caccc48332dfcd0afbfff22bc98d080d47aaa0e9a7';
+export const snapshots = [standalone_0, standalone_1, standalone_2, standalone_3, standalone_4, standalone_5, standalone_6];
+export const catalogDigest = 'ec0bb81003d60a7c0189ad38f8d84608019d1780245f16bf47d353285cf860a5';
 
 const REGISTRY: Record<string, Schema> = {
     '2025.4': schema_0 as unknown as Schema,

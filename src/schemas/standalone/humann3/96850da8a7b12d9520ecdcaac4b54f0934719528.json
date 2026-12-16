@@ -1,0 +1,272 @@
+{
+  "compatibility": {
+    "2026.4": {
+      "evidence": "Plugin loaded and introspected with framework 2026.4.0",
+      "status": "verified"
+    }
+  },
+  "environment": "environment-files/q2-humann3-rachis-tiny-2026.4.yml",
+  "framework_version": "2026.4.0",
+  "introspected_at": "2026-12-16T12:53:47.113198+00:00",
+  "name": "humann3",
+  "plugin": {
+    "actions": {
+      "collate_gene_families": {
+        "description": "Collate multiple HUMANN 3 gene-family tables into one table.",
+        "inputs": {
+          "tables": {
+            "required": true,
+            "type": [
+              "List[HumannGeneFamilyTable]"
+            ]
+          }
+        },
+        "outputs": {
+          "collated_table": {
+            "type": [
+              "HumannGeneFamilyTable"
+            ]
+          }
+        },
+        "parameters": {}
+      },
+      "collate_metaphlan_profiles": {
+        "description": "Collate multiple merged MetaPhlAn 3 profile tables into one table.",
+        "inputs": {
+          "tables": {
+            "required": true,
+            "type": [
+              "List[MetaphlanMergedAbundanceTable]"
+            ]
+          }
+        },
+        "outputs": {
+          "collated_table": {
+            "type": [
+              "MetaphlanMergedAbundanceTable"
+            ]
+          }
+        },
+        "parameters": {}
+      },
+      "collate_path_abundance": {
+        "description": "Collate multiple HUMANN 3 pathway-abundance tables into one table.",
+        "inputs": {
+          "tables": {
+            "required": true,
+            "type": [
+              "List[HumannPathAbundanceTable]"
+            ]
+          }
+        },
+        "outputs": {
+          "collated_table": {
+            "type": [
+              "HumannPathAbundanceTable"
+            ]
+          }
+        },
+        "parameters": {}
+      },
+      "collate_reactions": {
+        "description": "Collate multiple HUMANN 3 reaction tables into one table.",
+        "inputs": {
+          "tables": {
+            "required": true,
+            "type": [
+              "List[HumannReactionTable]"
+            ]
+          }
+        },
+        "outputs": {
+          "collated_table": {
+            "type": [
+              "HumannReactionTable"
+            ]
+          }
+        },
+        "parameters": {}
+      },
+      "download_chocophlan_database": {
+        "description": "Download the full HUMANN 3 ChocoPhlAn nucleotide database without updating the user's HUMANN 3 configuration.",
+        "inputs": {},
+        "outputs": {
+          "database": {
+            "type": [
+              "HumannDatabase[ChocoPhlAn]"
+            ]
+          }
+        },
+        "parameters": {}
+      },
+      "download_metaphlan_database": {
+        "description": "Download a MetaPhlAn 3 database.",
+        "inputs": {},
+        "outputs": {
+          "database": {
+            "type": [
+              "MetaphlanDatabase"
+            ]
+          }
+        },
+        "parameters": {
+          "cpus": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          },
+          "index": {
+            "required": false,
+            "type": "Str"
+          }
+        }
+      },
+      "download_translated_search_database": {
+        "description": "Download a HUMANN 3 translated-search database without updating the user's HUMANN 3 configuration.",
+        "inputs": {},
+        "outputs": {
+          "database": {
+            "type": [
+              "HumannDatabase[TranslatedSearch]"
+            ]
+          }
+        },
+        "parameters": {
+          "build": {
+            "required": false,
+            "type": "Str % Choices('uniref90_diamond', 'uniref90_ec_filtered_diamond', 'uniref50_diamond', 'uniref50_ec_filtered_diamond')"
+          }
+        }
+      },
+      "run_humann": {
+        "description": "Partition a single-end, joined, or paired-end read artifact, run HUMANN 3 on each partition, then merge the resulting gene family, pathway abundance, and MetaPhlAn 3 profile tables across partitions and derive a reactions table from the merged gene families.",
+        "inputs": {
+          "metaphlan_database": {
+            "required": true,
+            "type": [
+              "MetaphlanDatabase"
+            ]
+          },
+          "nucleotide_database": {
+            "required": true,
+            "type": [
+              "HumannDatabase[ChocoPhlAn]"
+            ]
+          },
+          "reads": {
+            "required": true,
+            "type": [
+              "SampleData[JoinedSequencesWithQuality]",
+              "SampleData[PairedEndSequencesWithQuality]",
+              "SampleData[SequencesWithQuality]"
+            ]
+          },
+          "translated_search_database": {
+            "required": true,
+            "type": [
+              "HumannDatabase[TranslatedSearch]"
+            ]
+          }
+        },
+        "outputs": {
+          "gene_families": {
+            "type": [
+              "HumannGeneFamilyTable"
+            ]
+          },
+          "metaphlan_profile": {
+            "type": [
+              "MetaphlanMergedAbundanceTable"
+            ]
+          },
+          "path_abundance": {
+            "type": [
+              "HumannPathAbundanceTable"
+            ]
+          },
+          "reactions": {
+            "type": [
+              "HumannReactionTable"
+            ]
+          }
+        },
+        "parameters": {
+          "evalue": {
+            "required": false,
+            "type": "Float % Range(0, None)"
+          },
+          "gap_fill": {
+            "required": false,
+            "type": "Bool"
+          },
+          "log_level": {
+            "required": false,
+            "type": "Str % Choices('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+          },
+          "memory_use": {
+            "required": false,
+            "type": "Str % Choices('minimum', 'maximum')"
+          },
+          "minpath": {
+            "required": false,
+            "type": "Bool"
+          },
+          "nucleotide_identity_threshold": {
+            "required": false,
+            "type": "Float % Range(0, 100)"
+          },
+          "nucleotide_query_coverage_threshold": {
+            "required": false,
+            "type": "Float % Range(0, 100)"
+          },
+          "nucleotide_subject_coverage_threshold": {
+            "required": false,
+            "type": "Float % Range(0, 100)"
+          },
+          "num_partitions": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          },
+          "output_max_decimals": {
+            "required": false,
+            "type": "Int % Range(0, None)"
+          },
+          "pathways": {
+            "required": false,
+            "type": "Str % Choices('metacyc', 'unipathway')"
+          },
+          "prescreen_threshold": {
+            "required": false,
+            "type": "Float % Range(0, None)"
+          },
+          "threads": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          },
+          "translated_identity_threshold": {
+            "required": false,
+            "type": "Float % Range(0, 100)"
+          },
+          "translated_query_coverage_threshold": {
+            "required": false,
+            "type": "Float % Range(0, 100)"
+          },
+          "translated_subject_coverage_threshold": {
+            "required": false,
+            "type": "Float % Range(0, 100)"
+          }
+        }
+      }
+    },
+    "types": {
+      "HumannDatabase[ChocoPhlAn]": "A HUMANN ChocoPhlAn nucleotide database.",
+      "HumannDatabase[TranslatedSearch]": "A HUMANN translated-search database.",
+      "HumannReactionTable": "",
+      "MetaphlanDatabase": "A MetaPhlAn database."
+    }
+  },
+  "plugin_version": "0.0.1+27.g96850da",
+  "ref": "refs/tags/2026.7.0",
+  "revision": "96850da8a7b12d9520ecdcaac4b54f0934719528",
+  "revision_date": "2026-07-23T08:57:47+00:00",
+  "source": "https://github.com/bokulich-lab/q2-humann3"
+}

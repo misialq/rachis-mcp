@@ -1,0 +1,132 @@
+{
+  "compatibility": {
+    "2026.7": {
+      "evidence": "Plugin loaded and introspected with framework 2026.7.0",
+      "status": "verified"
+    }
+  },
+  "environment": "environment-files/q2-gunc-rachis-tiny-2026.7.yml",
+  "framework_version": "2026.7.0",
+  "introspected_at": "2026-12-16T12:52:08.033887+00:00",
+  "name": "gunc",
+  "plugin": {
+    "actions": {
+      "collate_gunc_results": {
+        "description": "Collate GUNC results from multiple runs.",
+        "inputs": {
+          "results": {
+            "required": true,
+            "type": [
+              "List[GUNCResults]"
+            ]
+          }
+        },
+        "outputs": {
+          "collated_results": {
+            "type": [
+              "GUNCResults"
+            ]
+          }
+        },
+        "parameters": {}
+      },
+      "download_gunc_db": {
+        "description": "Download the reference database required by GUNC.",
+        "inputs": {},
+        "outputs": {
+          "db": {
+            "type": [
+              "ReferenceDB[GUNCDB]"
+            ]
+          }
+        },
+        "parameters": {
+          "database": {
+            "required": false,
+            "type": "Str % Choices('progenomes', 'gtdb')"
+          }
+        }
+      },
+      "run_gunc": {
+        "description": "Run GUNC to evaluate MAG quality.",
+        "inputs": {
+          "db": {
+            "required": true,
+            "type": [
+              "ReferenceDB[GUNCDB]"
+            ]
+          },
+          "mags": {
+            "required": true,
+            "type": [
+              "FeatureData[MAG]",
+              "SampleData[MAGs]"
+            ]
+          }
+        },
+        "outputs": {
+          "results": {
+            "type": [
+              "GUNCResults"
+            ]
+          }
+        },
+        "parameters": {
+          "min_mapped_genes": {
+            "required": false,
+            "type": "Int % Range(0, None)"
+          },
+          "num_partitions": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          },
+          "sensitive": {
+            "required": false,
+            "type": "Bool"
+          },
+          "threads": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          },
+          "use_species_level": {
+            "required": false,
+            "type": "Bool"
+          }
+        }
+      },
+      "visualize": {
+        "description": "Visualize GUNC results with optional parallelization.",
+        "inputs": {
+          "results": {
+            "required": true,
+            "type": [
+              "GUNCResults"
+            ]
+          }
+        },
+        "outputs": {
+          "visualization": {
+            "type": [
+              "Visualization"
+            ]
+          }
+        },
+        "parameters": {
+          "threads": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          }
+        }
+      }
+    },
+    "types": {
+      "GUNCResults": "",
+      "ReferenceDB[GUNCDB]": ""
+    }
+  },
+  "plugin_version": "0.0.1+33.gb579b55",
+  "ref": "refs/tags/2026.7.0",
+  "revision": "b579b55f610c5c33a81e3594c5e2a3e226b25623",
+  "revision_date": "2026-07-24T12:42:06+00:00",
+  "source": "https://github.com/bokulich-lab/q2-gunc"
+}

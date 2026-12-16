@@ -1,0 +1,93 @@
+{
+  "compatibility": {
+    "2026.7": {
+      "evidence": "Plugin loaded and introspected with framework 2026.7.0",
+      "status": "verified"
+    }
+  },
+  "environment": "environment-files/q2-hostile-rachis-tiny-2026.7.yml",
+  "framework_version": "2026.7.0",
+  "introspected_at": "2026-12-16T12:52:46.215797+00:00",
+  "name": "hostile",
+  "plugin": {
+    "actions": {
+      "fetch_index": {
+        "description": "Download a Hostile index for host read filtering.",
+        "inputs": {},
+        "outputs": {
+          "index": {
+            "type": [
+              "HostileIndex"
+            ]
+          }
+        },
+        "parameters": {
+          "aligner": {
+            "required": false,
+            "type": "Str % Choices('both', 'minimap2', 'bowtie2')"
+          },
+          "name": {
+            "required": false,
+            "type": "Str"
+          }
+        }
+      },
+      "filter_reads": {
+        "description": "Remove reads that align to a fetched Hostile index from single- or paired-end sequence data.",
+        "inputs": {
+          "index": {
+            "required": true,
+            "type": [
+              "HostileIndex"
+            ]
+          },
+          "reads": {
+            "required": true,
+            "type": [
+              "SampleData[PairedEndSequencesWithQuality]",
+              "SampleData[SequencesWithQuality]"
+            ]
+          }
+        },
+        "outputs": {
+          "filtered_reads": {
+            "type": [
+              "SampleData[PairedEndSequencesWithQuality]",
+              "SampleData[SequencesWithQuality]"
+            ]
+          }
+        },
+        "parameters": {
+          "aligner": {
+            "required": false,
+            "type": "Str % Choices('auto', 'minimap2', 'bowtie2')"
+          },
+          "invert": {
+            "required": false,
+            "type": "Bool"
+          },
+          "rename": {
+            "required": false,
+            "type": "Bool"
+          },
+          "reorder": {
+            "required": false,
+            "type": "Bool"
+          },
+          "threads": {
+            "required": false,
+            "type": "Int % Range(1, None)"
+          }
+        }
+      }
+    },
+    "types": {
+      "HostileIndex": "A downloaded standard Hostile index."
+    }
+  },
+  "plugin_version": "0.0.1+22.ge1756f2",
+  "ref": "refs/tags/2026.7.0",
+  "revision": "e1756f2060a4a09c5c1cf8ee0a213f3381c8638e",
+  "revision_date": "2026-07-24T10:15:16+00:00",
+  "source": "https://github.com/bokulich-lab/q2-hostile"
+}
