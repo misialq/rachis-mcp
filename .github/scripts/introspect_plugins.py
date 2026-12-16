@@ -11,6 +11,7 @@ parser.add_argument(
     "--only",
     help="Only emit schema data for this plugin id. Exits nonzero if the plugin is not installed.",
 )
+parser.add_argument("--verify-revision", help="Require a plugin installed from this git commit.")
 args = parser.parse_args()
 
 try:
@@ -39,6 +40,22 @@ if args.only:
 for name, plugin in plugins.items():
     plugin_data = {'actions': {}}
     
+    if args.verify_revision:
+        from importlib.metadata import distributions
+        owners = [dist for dist in distributions() for ep in dist.entry_points
+                  if ep.group == "qiime2.plugins" and ep.load() is plugin]
+        if len(owners) != 1:
+            sys.exit("Could not identify a unique installed distribution for " + name)
+        dist = owners[0]
+        origin = json.loads(dist.read_text("direct_url.json") or "{}")
+        if origin.get("vcs_info", {}).get("commit_id") != args.verify_revision:
+            sys.exit("Installed plugin does not match requested commit")
+        from packaging.version import Version
+        if Version(dist.version) != Version(str(plugin.version)):
+            sys.exit("Registered plugin version differs from package metadata")
+        plugin_data["plugin_version"] = dist.version
+        plugin_data["framework_version"] = str(qiime2.__version__)
+
     for action_name, action in plugin.actions.items():
         if action_name.startswith('_'):
             continue
@@ -111,6 +128,8 @@ for name, plugin in plugins.items():
                 'outputs': outputs
             }
         except Exception as e:
+            if args.verify_revision:
+                raise
             # Skip actions that fail reflection
             continue
             

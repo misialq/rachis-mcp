@@ -290,3 +290,22 @@ test("listActions lists actions in a distribution and honors plugin filter", () 
 		/Plugin 'missing' not found/,
 	);
 });
+
+import { resolveCatalog, type Snapshot } from "../src/graph-registry.js";
+
+test("standalone selection ranks evidence before revision date and preserves official ownership", () => {
+    const base = { distributions: { tiny: { plugins: ["official"] } }, plugins: { official: { actions: {} } }, types: {} };
+    const initial: Snapshot = { name: "demo", revision: "july", revision_date: "2026-07-01", source: "repo",
+        plugin_version: "1", plugin: { actions: {} }, compatibility: {} };
+    const verified: Snapshot = { ...initial, compatibility: { october: { status: "verified", evidence: "check" } } };
+    const newer = { ...initial, revision: "oct", revision_date: "2026-10-01" };
+    const records: Snapshot[] = [newer, verified, { ...verified, name: "official" },
+        { ...initial, name: "blocked", compatibility: { october: { status: "incompatible", evidence: "upstream" } } },
+        { ...initial, name: "declared", compatibility: { october: { status: "declared", evidence: "upstream" } } }];
+    const resolve = (policy: "all" | "verified_only" | "permissive") =>
+        resolveCatalog(base, "october", policy, records).standalone;
+    assert.deepEqual(resolve("verified_only").map(s => s.revision), ["july"]);
+    assert.deepEqual(resolve("permissive").map(s => s.name), ["demo", "declared"]);
+    assert.equal(resolve("all")[2]?.status, "incompatible");
+    assert.equal(resolveCatalog(base, "october", "permissive", [initial]).standalone[0].status, "unknown");
+});
