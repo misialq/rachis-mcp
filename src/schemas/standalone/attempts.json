@@ -1,6 +1,34 @@
 {
   "cleanifier": {
-    "attempted_at": "2026-12-21T11:45:56.941336+00:00",
-    "detail": "Command '('micromamba', 'run', '-p', '/tmp/tmp7b4n74uc/env', 'python', '/home/runner/work/rachis-mcp/rachis-mcp/.github/scripts/introspect_plugins.py', '--only', 'cleanifier', '--verify-revision', 'c6feb74a6e91b760be5a1c2e1ab52f423c609f35')' returned non-zero exit status 1."
+    "attempted_at": "2026-12-28T12:59:21.429695+00:00",
+    "detail": "HTTP Error 403: rate limit exceeded"
+  },
+  "deseq2": {
+    "attempted_at": "2026-12-28T12:59:21.956668+00:00",
+    "detail": "HTTP Error 403: rate limit exceeded"
+  },
+  "ena-uploader": {
+    "attempted_at": "2026-12-28T12:59:22.479914+00:00",
+    "detail": "HTTP Error 403: rate limit exceeded"
+  },
+  "gunc": {
+    "attempted_at": "2026-12-28T12:59:23.226690+00:00",
+    "detail": "HTTP Error 403: rate limit exceeded"
+  },
+  "hostile": {
+    "attempted_at": "2026-12-28T12:59:23.639011+00:00",
+    "detail": "HTTP Error 403: rate limit exceeded"
+  },
+  "humann3": {
+    "attempted_at": "2026-12-28T12:59:24.138885+00:00",
+    "detail": "HTTP Error 403: rate limit exceeded"
+  },
+  "skani": {
+    "attempted_at": "2026-12-28T12:59:24.561536+00:00",
+    "detail": "HTTP Error 403: rate limit exceeded"
+  },
+  "subread": {
+    "attempted_at": "2026-12-28T12:59:25.061016+00:00",
+    "detail": "HTTP Error 403: rate limit exceeded"
   }
 }

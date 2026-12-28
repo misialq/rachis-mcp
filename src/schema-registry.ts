@@ -16,7 +16,7 @@ import standalone_5 from './schemas/standalone/skani/d96ca7ddfd36fe876ef16206b5c
 import standalone_6 from './schemas/standalone/subread/1d727537208f817e6199421bde7572e87b0314bf.json';
 export { default as attempts } from './schemas/standalone/attempts.json';
 export const snapshots = [standalone_0, standalone_1, standalone_2, standalone_3, standalone_4, standalone_5, standalone_6];
-export const catalogDigest = '789b572fcd145bbdf6560a66479abd2cd6b42292bd7853d57f1086d9841715cc';
+export const catalogDigest = 'c2c0aebcbe3bda0c4a7672e4b0cf4165de544001b50c99fc7eaabf8af82ed7e7';
 
 const REGISTRY: Record<string, Schema> = {
     '2025.4': schema_0 as unknown as Schema,
